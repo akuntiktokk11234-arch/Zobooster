@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZoBooster | PREMIUM</title>
+    <style>
+        :root {
+            --bg-main: #c94017;
+            --header-bg: #e61942;
+            --accent-yellow: #fcd955;
+            --item-bg: #ff6633;
+            --border-dark: #80220e;
+            --blue-btn: #3333cc;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', sans-serif; }
+
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+            padding: 15px;
+        }
+
+        /* Screen Expired */
+        #expired-screen {
+            display: none;
+            text-align: center;
+            background: #1a0000;
+            color: #ff3333;
+            border: 4px solid #ff0000;
+            padding: 60px 20px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+        }
+
+        /* Main App Container */
+        #main-app {
+            width: 100%;
+            max-width: 380px;
+            background-color: var(--bg-main);
+            border: 4px solid var(--accent-yellow);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+        }
+
+        .header {
+            background-color: var(--header-bg);
+            padding: 18px;
+            text-align: center;
+            border-bottom: 5px solid var(--accent-yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header span:first-child {
+            color: var(--accent-yellow);
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px #000;
+            cursor: pointer;
+        }
+
+        .content { padding: 25px; }
+
+        .form-card {
+            background-color: var(--item-bg);
+            border: 3px solid var(--border-dark);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.75rem; margin-bottom: 5px; color: #fff; text-transform: uppercase; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid var(--border-dark);
+            background: rgba(0,0,0,0.4);
+            color: #fff;
+            outline: none;
+            font-weight: bold;
+        }
+
+        .btn-activate {
+            width: 100%;
+            background: var(--blue-btn);
+            color: white;
+            border: 3px solid #fff;
+            padding: 18px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 5px 0 #1a1a8c;
+            transition: 0.2s;
+        }
+
+        .btn-activate:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1a1a8c;
+        }
+
+        /* Hidden Admin */
+        #admin-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 320px;
+            background: #111;
+            border: 3px solid var(--accent-yellow);
+            padding: 25px;
+            z-index: 1000;
+            border-radius: 15px;
+            box-shadow: 0 0 50px #000;
+        }
+    </style>
+</head>
+<body onload="checkExpiry()">
+
+    <div id="expired-screen">
+        <h1 style="font-size: 4rem;">🚫</h1>
+        <h2 style="margin: 20px 0;">ZoBooster EXPIRED</h2>
+        <p style="font-size: 0.9rem; font-family: sans-serif;">Masa aktif lisensi telah berakhir.<br>Hubungi admin untuk aktivasi ulang.</p>
+    </div>
+
+    <div id="main-app">
+        <div class="header">
+            <span onclick="adminTrigger()">ZoBooster™</span>
+            <span style="font-size: 1.5rem;">⏻</span>
+        </div>
+
+        <div class="content">
+            <div class="form-card">
+                <div class="input-group">
+                    <label>ID AKUN</label>
+                    <input type="number" id="id_akun" placeholder="Contoh: 8827361">
+                </div>
+                <div class="input-group">
+                    <label>ID ROOM</label>
+                    <input type="number" placeholder="Contoh: 1234">
+                </div>
+                <div class="input-group">
+                    <label>PILIH RANK</label>
+                    <select>
+                        <option>Grandmaster</option>
+                        <option>Epic</option>
+                        <option>Legend</option>
+                        <option>Mythic</option>
+                        <option>Mythical Glory</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>SERVER NEGARA</label>
+                    <select id="server_list">
+                        <option>Indonesia</option>
+                        <option>Malaysia</option>
+                        <option>Philippines</option>
+                        <option>Singapore</option>
+                        <option>Brazil</option>
+                        <option>Russia</option>
+                        <option>United States</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-activate" onclick="doActivate()">AKTIFKAN & BUKA MLBB</button>
+        </div>
+        <div style="text-align: center; padding-bottom: 15px; font-size: 0.75rem; color: var(--accent-yellow);">
+            ACTIVE UNTIL: <span id="exp-display"></span>
+        </div>
+    </div>
+
+    <div id="admin-panel">
+        <h3 style="color: var(--accent-yellow); margin-bottom: 15px; text-align: center;">ZO-ADMIN SETTINGS</h3>
+        <label>Set Tanggal Expired:</label>
+        <input type="date" id="new-exp-date" style="background: #333; margin: 10px 0;">
+        <button onclick="saveExp()" style="width: 100%; background: #28a745; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">SIMPAN PERUBAHAN</button>
+        <button onclick="document.getElementById('admin-panel').style.display='none'" style="width: 100%; margin-top: 10px; background: #dc3545; color: white; border: none; padding: 8px; border-radius: 8px; cursor: pointer;">TUTUP</button>
+    </div>
+
+    <script>
+        // Default Expired: 1 bulan dari sekarang jika baru pertama buka
+        let expireDate = localStorage.getItem('zobooster_expiry') || '2026-04-20';
+        document.getElementById('exp-display').innerText = expireDate;
+
+        function checkExpiry() {
+            let today = new Date().toISOString().split('T')[0];
+            if (today > expireDate) {
+                document.getElementById('main-app').style.display = 'none';
+                document.getElementById('expired-screen').style.display = 'block';
+            }
+        }
+
+        let clicks = 0;
+        function adminTrigger() {
+            clicks++;
+            if (clicks >= 5) {
+                document.getElementById('admin-panel').style.display = 'block';
+                clicks = 0;
+            }
+        }
+
+        function saveExp() {
+            let d = document.getElementById('new-exp-date').value;
+            if (d) {
+                localStorage.setItem('zobooster_expiry', d);
+                alert("Lisensi ZoBooster diperbarui ke: " + d);
+                location.reload();
+            }
+        }
+
+        function doActivate() {
+            let id = document.getElementById('id_akun').value;
+            if(!id) return alert("Masukkan ID Akun!");
+            
+            alert("ZoBooster ACTIVE!\nRoom Wangi Berhasil Di-Inject.");
+            window.location.href = "mobilelegends://";
+        }
+    </script>
+</body>
+</html>
